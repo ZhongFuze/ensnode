@@ -5,7 +5,12 @@
 
 import * as ponder from "ponder";
 
-import { AnyRegistrarControllerABI, DatasourceNames } from "@ensnode/datasources";
+import {
+  AnyRegistrarControllerABI,
+  DatasourceNames,
+  MainnetETHRegistryEvents,
+  MainnetPermissionedResolverEvents,
+} from "@ensnode/datasources";
 import { PluginName } from "@ensnode/ensnode-sdk";
 
 import { createPlugin, namespaceContract } from "@/lib/plugin-helpers";
@@ -37,6 +42,28 @@ export default createPlugin({
         REQUIRED_DATASOURCE_NAMES,
       ),
       contracts: {
+        [namespaceContract(pluginName, "MainnetETHRegistry")]: {
+          abi: MainnetETHRegistryEvents,
+          chain:
+            "MainnetETHRegistry" in contracts
+              ? chainConfigForContract(
+                  config.chainEndBlocks,
+                  chain.id,
+                  contracts.MainnetETHRegistry,
+                )
+              : {},
+        },
+        [namespaceContract(pluginName, "MainnetPermissionedResolver")]: {
+          abi: MainnetPermissionedResolverEvents,
+          chain:
+            "MainnetPermissionedResolver" in contracts
+              ? chainConfigForContract(
+                  config.chainEndBlocks,
+                  chain.id,
+                  contracts.MainnetPermissionedResolver,
+                )
+              : {},
+        },
         [namespaceContract(pluginName, "ENSv1RegistryOld")]: {
           chain: chainConfigForContract(
             config.chainEndBlocks,

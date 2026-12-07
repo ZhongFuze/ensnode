@@ -9,5 +9,6 @@ export * from "./migrated-nodes.schema";
 export * from "./protocol-acceleration.schema";
 export * from "./registrars.schema";
 export * from "./subgraph.schema";
+export * from "./subgraph-ensv2.schema";
 export * from "./tokenscope.schema";
 export * from "./unigraph.schema";

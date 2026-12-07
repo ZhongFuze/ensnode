@@ -10,6 +10,8 @@ import { UpgradeableRegistrarController as base_UpgradeableRegistrarController }
 import { AccountMetadata as efp_AccountMetadata } from "./abis/efp/AccountMetadata";
 import { ListRecords as efp_ListRecords } from "./abis/efp/ListRecords";
 import { ListRegistry as efp_ListRegistry } from "./abis/efp/ListRegistry";
+import { MainnetETHRegistryEvents } from "./abis/ensv2/MainnetETHRegistryEvents";
+import { MainnetPermissionedResolverEvents } from "./abis/ensv2/MainnetPermissionedResolverEvents";
 // ABIs for Lineanames Datasource
 import { BaseRegistrar as linea_BaseRegistrar } from "./abis/lineanames/BaseRegistrar";
 import { EthRegistrarController as linea_EthRegistrarController } from "./abis/lineanames/EthRegistrarController";
@@ -45,6 +47,16 @@ export default {
   [DatasourceNames.ENSRoot]: {
     chain: mainnet,
     contracts: {
+      MainnetETHRegistry: {
+        abi: MainnetETHRegistryEvents,
+        address: "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
+        startBlock: 26105621,
+      },
+      MainnetPermissionedResolver: {
+        abi: MainnetPermissionedResolverEvents,
+        address: "0x6a2fefe2858d229d59bc91f10198298f5def056f",
+        startBlock: 26288332,
+      },
       ENSv1RegistryOld: {
         abi: root_Registry, // Registry was redeployed, same abi
         address: "0x314159265dd8dbb310642f98f50c066173c1259b",
