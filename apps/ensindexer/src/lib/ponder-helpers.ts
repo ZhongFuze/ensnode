@@ -6,7 +6,7 @@
 
 import type { Event, EventNames } from "ponder:registry";
 import type { ChainConfig } from "ponder";
-import { fallback, http } from "viem";
+import { fallback, http, type Transport } from "viem";
 
 import {
   type ContractConfig,
@@ -96,6 +96,15 @@ export const constrainBlockrange = (
  */
 const RPC_TIMEOUT_MS = 50_000;
 
+/**
+ * Wraps a viem Transport so its timeout overrides Ponder's hardcoded `timeout: 10_000`
+ * (viem's `http()` gives caller-supplied `timeout_` precedence over `config.timeout`).
+ */
+const withRpcTimeout =
+  (transport: Transport, timeout: number): Transport =>
+  (params) =>
+    transport({ ...params, timeout });
+
 export function chainsConnectionConfig(
   rpcConfigs: ENSIndexerConfig["rpcConfigs"],
   chainId: ChainId,
@@ -114,7 +123,10 @@ export function chainsConnectionConfig(
   const transports = rpcConfig.httpRPCs.map((httpRPC) =>
     http(httpRPC.toString(), { timeout: RPC_TIMEOUT_MS }),
   );
-  const rpc = transports.length === 1 ? transports[0] : fallback(transports);
+  const [singleTransport] = transports;
+  const baseTransport =
+    transports.length === 1 && singleTransport ? singleTransport : fallback(transports);
+  const rpc = withRpcTimeout(baseTransport, RPC_TIMEOUT_MS);
 
   return {
     [chainId.toString()]: {
