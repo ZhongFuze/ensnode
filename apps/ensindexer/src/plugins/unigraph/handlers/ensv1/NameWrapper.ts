@@ -242,7 +242,10 @@ export default function () {
         });
       } else {
         // Invariant: If there's an existing Registration, it should be expired
-        if (registration && !isFullyExpired) {
+        // NOTE: use `isRegistrationExpired` (`<=`) rather than `isFullyExpired` (`>`) so a
+        // non-BaseRegistrar registration unwrapped in the same block (`expiry === timestamp`)
+        // can be re-wrapped in the same block.
+        if (registration && !isRegistrationExpired(registration, event.block.timestamp)) {
           throw new Error(
             `Invariant(NameWrapper:NameWrapped): NameWrapped but there's an existing unexpired non-BaseRegistrar Registration:\n${toJson({ registration, timestamp: event.block.timestamp }, { pretty: true })}`,
           );
