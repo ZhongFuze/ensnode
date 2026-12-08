@@ -35,7 +35,21 @@ SUPERVISOR_LOG="${SUPERVISOR_LOG:-$LOG_ROOT/ensindexer-supervisor.log}"
 INTERVAL="${INTERVAL:-300}"
 STOP_TIMEOUT="${STOP_TIMEOUT:-30}"
 
-DEFAULT_CMD=(ponder --root ./ponder start)
+if [[ -z "${ENSINDEXER_SCHEMA_NAME:-}" && -f "$APP_ROOT/.env.local" ]]; then
+  ENSINDEXER_SCHEMA_NAME="$(
+    set -a
+    # shellcheck disable=SC1091
+    source "$APP_ROOT/.env.local"
+    printf '%s' "${ENSINDEXER_SCHEMA_NAME:-}"
+  )"
+  export ENSINDEXER_SCHEMA_NAME
+fi
+
+if [[ -n "${ENSINDEXER_SCHEMA_NAME:-}" ]]; then
+  DEFAULT_CMD=(pnpm -F ensindexer start)
+else
+  DEFAULT_CMD=(pnpm -F ensindexer exec ponder --root ./ponder start)
+fi
 
 mkdir -p "$LOG_ROOT"
 
@@ -142,7 +156,9 @@ stop_process() {
   fi
 
   supervisor_log "Stopping Ponder PID $pid."
-  kill "$pid"
+  # Stop both the saved process (e.g. pnpm) and any child processes it spawned (e.g. ponder)
+  pkill -TERM -P "$pid" 2>/dev/null || true
+  kill "$pid" 2>/dev/null || true
 
   local waited=0
   while is_pid_running "$pid" && [[ "$waited" -lt "$STOP_TIMEOUT" ]]; do
@@ -152,7 +168,8 @@ stop_process() {
 
   if is_pid_running "$pid"; then
     supervisor_log "Ponder PID $pid did not exit after ${STOP_TIMEOUT}s; sending SIGKILL."
-    kill -9 "$pid"
+    pkill -KILL -P "$pid" 2>/dev/null || true
+    kill -9 "$pid" 2>/dev/null || true
   fi
 
   rm -f "$PID_FILE"

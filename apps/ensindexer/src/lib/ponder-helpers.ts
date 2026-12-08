@@ -6,6 +6,7 @@
 
 import type { Event, EventNames } from "ponder:registry";
 import type { ChainConfig } from "ponder";
+import { fallback, http } from "viem";
 
 import {
   type ContractConfig,
@@ -93,6 +94,8 @@ export const constrainBlockrange = (
  * @param chainId - The numeric chain ID for which to build the chain config.
  * @returns a ponder#Config["chains"]
  */
+const RPC_TIMEOUT_MS = 50_000;
+
 export function chainsConnectionConfig(
   rpcConfigs: ENSIndexerConfig["rpcConfigs"],
   chainId: ChainId,
@@ -108,10 +111,15 @@ export function chainsConnectionConfig(
   // NOTE: disable cache on ens-test-env
   const disableCache = chainId === ensTestEnvChain.id;
 
+  const transports = rpcConfig.httpRPCs.map((httpRPC) =>
+    http(httpRPC.toString(), { timeout: RPC_TIMEOUT_MS }),
+  );
+  const rpc = transports.length === 1 ? transports[0] : fallback(transports);
+
   return {
     [chainId.toString()]: {
       id: chainId,
-      rpc: rpcConfig.httpRPCs.map((httpRPC) => httpRPC.toString()),
+      rpc,
       ws: rpcConfig.websocketRPC?.toString(),
       disableCache,
     } satisfies ChainConfig,

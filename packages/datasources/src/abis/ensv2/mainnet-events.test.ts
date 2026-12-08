@@ -1,10 +1,11 @@
 import { createHash } from "node:crypto";
 
-import type { AbiEvent } from "viem";
+import { type AbiEvent, toEventSelector } from "viem";
 import { describe, expect, it } from "vitest";
 
 import { MainnetETHRegistryEvents } from "./MainnetETHRegistryEvents";
 import { MainnetPermissionedResolverEvents } from "./MainnetPermissionedResolverEvents";
+import { MainnetVerifiableFactoryProxyDeployedEvent } from "./MainnetVerifiableFactoryEvents";
 
 // Fingerprints of ALL event definitions from Sourcify's verified full contract ABIs,
 // checked 2026-12-07. Include parameter names, order, types, indexed flags and anonymity.
@@ -37,6 +38,11 @@ describe("verified mainnet ENSv2 event ABI coverage", () => {
     expect(MainnetPermissionedResolverEvents).toHaveLength(14);
     expect(fingerprint(MainnetPermissionedResolverEvents)).toBe(
       "990cd14a39d2906c21158d62413f8299ef89e0bbe044660b2e3f759f9382642a",
+    );
+  });
+  it("matches VerifiableFactory ProxyDeployed event selector on mainnet", () => {
+    expect(toEventSelector(MainnetVerifiableFactoryProxyDeployedEvent)).toBe(
+      "0x0a2c575ff341b41da136c9ccae74ec230a927a024d18f0dccf46d123f28f5f54",
     );
   });
 });

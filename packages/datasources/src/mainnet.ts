@@ -12,6 +12,7 @@ import { ListRecords as efp_ListRecords } from "./abis/efp/ListRecords";
 import { ListRegistry as efp_ListRegistry } from "./abis/efp/ListRegistry";
 import { MainnetETHRegistryEvents } from "./abis/ensv2/MainnetETHRegistryEvents";
 import { MainnetPermissionedResolverEvents } from "./abis/ensv2/MainnetPermissionedResolverEvents";
+import { MainnetVerifiableFactoryProxyDeployedEvent } from "./abis/ensv2/MainnetVerifiableFactoryEvents";
 // ABIs for Lineanames Datasource
 import { BaseRegistrar as linea_BaseRegistrar } from "./abis/lineanames/BaseRegistrar";
 import { EthRegistrarController as linea_EthRegistrarController } from "./abis/lineanames/EthRegistrarController";
@@ -52,10 +53,14 @@ export default {
         address: "0xf60aba43e1f7f3dab1186ff03b561401c9df85e2",
         startBlock: 26105621,
       },
+      MainnetVerifiableFactory: {
+        abi: [MainnetVerifiableFactoryProxyDeployedEvent],
+        address: "0x77510ba162dfea3d8989e3f0928a691b345730d2",
+        startBlock: 26105299,
+      },
       MainnetPermissionedResolver: {
         abi: MainnetPermissionedResolverEvents,
-        address: "0x6a2fefe2858d229d59bc91f10198298f5def056f",
-        startBlock: 26288332,
+        startBlock: 26105299,
       },
       ENSv1RegistryOld: {
         abi: root_Registry, // Registry was redeployed, same abi

@@ -10,13 +10,16 @@ import {
   DatasourceNames,
   MainnetETHRegistryEvents,
   MainnetPermissionedResolverEvents,
+  MainnetVerifiableFactoryProxyDeployedEvent,
 } from "@ensnode/datasources";
-import { PluginName } from "@ensnode/ensnode-sdk";
+import { buildBlockNumberRange, PluginName } from "@ensnode/ensnode-sdk";
 
 import { createPlugin, namespaceContract } from "@/lib/plugin-helpers";
 import {
+  blockrangeForChain,
   chainConfigForContract,
   chainsConnectionConfigForDatasources,
+  constrainBlockrange,
   getRequiredDatasources,
   mergedChainConfigForContracts,
   pickContracts,
@@ -56,12 +59,30 @@ export default createPlugin({
         [namespaceContract(pluginName, "MainnetPermissionedResolver")]: {
           abi: MainnetPermissionedResolverEvents,
           chain:
-            "MainnetPermissionedResolver" in contracts
-              ? chainConfigForContract(
-                  config.chainEndBlocks,
-                  chain.id,
-                  contracts.MainnetPermissionedResolver,
-                )
+            "MainnetPermissionedResolver" in contracts && "MainnetVerifiableFactory" in contracts
+              ? {
+                  [chain.id.toString()]: {
+                    ...constrainBlockrange(
+                      blockrangeForChain(config.chainEndBlocks, chain.id),
+                      buildBlockNumberRange(
+                        contracts.MainnetPermissionedResolver.startBlock,
+                        undefined,
+                      ),
+                    ),
+                    address: ponder.factory({
+                      address: contracts.MainnetVerifiableFactory.address,
+                      event: MainnetVerifiableFactoryProxyDeployedEvent,
+                      parameter: "proxyAddress",
+                      ...constrainBlockrange(
+                        blockrangeForChain(config.chainEndBlocks, chain.id),
+                        buildBlockNumberRange(
+                          contracts.MainnetVerifiableFactory.startBlock,
+                          undefined,
+                        ),
+                      ),
+                    }),
+                  },
+                }
               : {},
         },
         [namespaceContract(pluginName, "ENSv1RegistryOld")]: {

@@ -2,16 +2,21 @@
 
 Enabled by `NAMESPACE=mainnet` and `PLUGINS=subgraph,basenames,lineanames,threedns`.
 ENSApi and the legacy `subgraph_domains`/`subgraph_resolvers` tables are unchanged.
-This is a database projection for two explicitly configured contracts, not full
-ENSv2 namespace coverage:
+This is a database projection for the mainnet ENSv2 ETH Registry and all
+`PermissionedResolver` proxies deployed by the ENS Verifiable Factory, not full
+ENSv2 subregistry coverage:
 
-| Contract                       | Address                                      | Start block |
-| ------------------------------ | -------------------------------------------- | ----------- |
-| ETH Registry                   | `0xf60aba43e1f7f3dab1186ff03b561401c9df85e2` | 26105621    |
-| Permissioned Resolver instance | `0x6a2fefe2858d229d59bc91f10198298f5def056f` | 26288332    |
+| Contract                         | Address / Discovery                                                                              | Start block |
+| -------------------------------- | ------------------------------------------------------------------------------------------------ | ----------- |
+| ETH Registry                     | `0xf60aba43e1f7f3dab1186ff03b561401c9df85e2`                                                     | 26105621    |
+| Verifiable Factory (for proxies) | `0x77510ba162dfea3d8989e3f0928a691b345730d2` (`ProxyDeployed.proxyAddress` via `ponder.factory`) | 26105299    |
+| Permissioned Resolver proxies    | Dynamically discovered from `MainnetVerifiableFactory`                                           | 26105299    |
 
-The registry deployment was verified through Sourcify. The resolver's deployment
-boundary was checked with historical `eth_getCode`; its EIP-1967 implementation
+The registry deployment was verified through Sourcify. Individual user
+`PermissionedResolver` proxies (such as `0x6a2f…056f` for `zzfzz.eth` or
+`0xaC63…714a` for `shimmer.eth`) are discovered automatically via Ponder's
+`factory()` filter on `ENS: Verifiable Factory`, so unrelated contracts emitting
+generic `Initialized`/`Upgraded` events are ignored. The resolver implementation
 was `0x565b0f456a04ac9b48758190e90030623cff57c5` when inspected.
 Event ABIs come from the mainnet deployment artifacts at contracts-v2 commit
 `241fa261ebece028d908610f7c1a306efa947a89`.
@@ -110,7 +115,8 @@ WHERE chain_id = 1 AND address IN (
 GROUP BY address;
 ```
 
-Other resolver instances and child registries are not discovered automatically.
+Custom resolver contracts deployed outside `ENS: Verifiable Factory` and child
+registries are not discovered automatically.
 ABI values are not projected because `ABIUpdated` omits the bytes; its raw event
 is still captured in both the sync cache and application history. `Cleared` is an inherited ABI event not emitted by the pinned
 PermissionedResolver implementation and is recorded in history without changing current state. A proxy

@@ -2,6 +2,7 @@ export { EnhancedAccessControl as EnhancedAccessControlABI } from "./abis/ensv2/
 export { ETHRegistrar as ETHRegistrarABI } from "./abis/ensv2/ETHRegistrar";
 export { MainnetETHRegistryEvents } from "./abis/ensv2/MainnetETHRegistryEvents";
 export { MainnetPermissionedResolverEvents } from "./abis/ensv2/MainnetPermissionedResolverEvents";
+export { MainnetVerifiableFactoryProxyDeployedEvent } from "./abis/ensv2/MainnetVerifiableFactoryEvents";
 export { MockToken as MockTokenABI } from "./abis/ensv2/MockToken";
 export { Registry as RegistryABI } from "./abis/ensv2/Registry";
 export { UserRegistry as UserRegistryABI } from "./abis/ensv2/UserRegistry";
