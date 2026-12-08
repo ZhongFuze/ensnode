@@ -1,0 +1,11 @@
+services:
+  ensrainbow:
+  container_name: ensrainbow
+  image: ghcr.io/namehash/ensnode/ensrainbow:latest
+  ports:
+    - "3223:3223"
+  env_file:
+    # NOTE: can define apps/ensrainbow/.env.local (see apps/ensrainbow/.env.local.example)
+    - path: ./apps/ensrainbow/.env.local
+      required: false
+  restart: unless-stopped
